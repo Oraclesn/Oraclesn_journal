@@ -1,0 +1,38 @@
+# Installer les dépendances
+!pip install feedparser requests
+
+import feedparser
+from datetime import datetime
+
+# Rubriques et flux RSS
+sources = {
+    "Actualité Internationale": "http://feeds.bbci.co.uk/news/world/rss.xml",
+    "Actualité Africaine": "https://www.jeuneafrique.com/feed/",
+    "Technologie": "http://feeds.feedburner.com/TechCrunch/",
+    "Startups qui brillent": "https://www.startup365.fr/feed/"
+}
+
+# Date du jour
+today = datetime.now().strftime("%d %B %Y")
+
+# Construction de l'article
+article = f"📰 Journal Oracle SN - {today}\n\n"
+
+for rubrique, url in sources.items():
+    feed = feedparser.parse(url)
+    article += f"## {rubrique}\n"
+    for entry in feed.entries[:3]:  # 3 news par rubrique
+        article += f"- {entry.title}\n  {entry.link}\n"
+    article += "\n"
+
+# Signature
+article += "\n---\nRédigé par Djiby Diallo\nRédacteur en chef Oracle SN\n"
+
+print(article)
+
+# 🔹 Sauvegarde dans Google Drive
+from google.colab import drive
+drive.mount('/content/drive')
+
+with open('/content/drive/MyDrive/journal_oracle_sn.txt', 'w', encoding='utf-8') as f:
+    f.write(article)
